@@ -1,0 +1,72 @@
+# Moving-Target Tracking Gimbal: every number the simulation uses, in one place.
+#
+# Units are SI (m, s, rad, N m, kg m^2) unless a key ends in _deg (degrees) or _hz (hertz).
+# Frames:
+#   world  NED: x north, y east, z down. The gimbal sits at the origin.
+#   base   the platform the gimbal is bolted to: x forward, y right, z down.
+#   camera x along the boresight (where the camera looks), y right, z down.
+# Pan turns about the base z axis (positive turns right).
+# Tilt turns about the pan frame's y axis (positive points the camera up).
+
+sim:
+  plant_dt: 0.0005        # plant RK4 step (s): 2 kHz, twice the firmware loop rate
+  control_dt: 0.001       # firmware loop (s): 1 kHz
+  duration: 20.0          # default scenario length (s)
+
+# Two gimbal axes. Assumed values for a small camera gimbal driven by 2804-size brushless
+# gimbal motors under torque (field-oriented) control. These are typical sizes, not numbers
+# from one datasheet.
+gimbal:
+  pan:
+    inertia: 5.0e-4           # kg m^2: the pan arm carries the tilt motor and camera
+    viscous: 1.0e-3           # N m s/rad: bearing drag, grows with joint speed
+    coulomb: 2.0e-3           # N m: dry friction, constant size, opposes joint motion
+    coulomb_smoothing: 0.01   # rad/s: joint speed over which dry friction ramps up (tanh),
+                              #   so the RK4 step never sees a hard jump
+    cogging_amp: 1.0e-3       # N m: torque ripple from the motor's magnets
+    cogging_cycles: 84        # ripples per turn: 12 slots and 14 poles, lcm(12, 14) = 84
+    max_torque: 0.08          # N m: motor torque limit
+  tilt:
+    inertia: 2.0e-4           # kg m^2: camera alone
+    viscous: 1.0e-3
+    coulomb: 2.0e-3
+    coulomb_smoothing: 0.01
+    cogging_amp: 1.0e-3
+    cogging_cycles: 84
+    max_torque: 0.08
+
+# Base (platform) motion: the disturbance the gimbal has to cancel.
+# Each of roll, pitch and yaw is   offset_deg + rate_deg_s * t + sum(amp_deg * sin(2 pi hz t + phase_deg)).
+# sines rows are [amp_deg, hz, phase_deg].
+base:
+  still: {}
+  turn:                       # slow back-and-forth turn, like a vehicle weaving
+    yaw: {sines: [[30.0, 0.05, 0.0]]}
+  shake:                      # hand-held or vehicle vibration, no turning
+    roll:  {sines: [[0.5, 3.0, 0.0], [0.2, 9.0, 40.0]]}
+    pitch: {sines: [[1.0, 2.0, 0.0], [0.3, 7.0, 90.0]]}
+    yaw:   {sines: [[0.8, 1.5, 30.0], [0.2, 11.0, 0.0]]}
+  shake_turn:                 # both at once: the hardest case
+    roll:  {sines: [[0.5, 3.0, 0.0], [0.2, 9.0, 40.0]]}
+    pitch: {sines: [[1.0, 2.0, 0.0], [0.3, 7.0, 90.0]]}
+    yaw:   {sines: [[30.0, 0.05, 0.0], [0.8, 1.5, 30.0], [0.2, 11.0, 0.0]]}
+
+# Target motion, in world NED metres. Negative down means above the gimbal.
+target:
+  still:
+    type: still
+    pos: [50.0, 0.0, -3.0]
+  line:                       # crosses in front at 40 m, 6 m/s
+    type: line
+    start: [40.0, -30.0, -3.0]
+    vel: [0.0, 6.0, 0.0]
+  circle:                     # circles a point 50 m ahead
+    type: circle
+    center: [50.0, 0.0, -5.0]
+    radius: 15.0
+    speed: 5.0
+  weave:                      # drifts east while weaving; sines rows are [axis 0/1/2, amp_m, hz, phase_deg]
+    type: weave
+    start: [60.0, -20.0, -5.0]
+    vel: [0.0, 4.0, 0.0]
+    sines: [[1, 6.0, 0.15, 0.0], [2, 2.0, 0.3, 45.0], [0, 8.0, 0.1, 0.0]]

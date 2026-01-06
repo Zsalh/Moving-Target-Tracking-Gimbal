@@ -1,0 +1,12 @@
+# build output
+build/
+
+# run output; the figures are kept
+out/*
+!out/figures/
+!out/gimbal.mp4
+!out/replay.npz
+
+# editor and Python caches
+.vscode/
+__pycache__/
