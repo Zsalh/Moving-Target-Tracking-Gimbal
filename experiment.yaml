@@ -1,0 +1,27 @@
+# Closed-loop additions. Original config.yaml supplies mechanics and motion.
+imu:
+  # One-sided typical noise densities from https://www.invensense.tdk.com/en-us/products/6-axis/icm-42688-p
+  gyro_deg_s_sqrt_hz: 0.0028
+  accel_g_sqrt_hz: 0.000070
+  # Assumptions below. Independent normal offsets and Brownian bias per axis.
+  bias_deg_s: 0.08
+  walk_deg_s_sqrt_s: 0.003
+  bias_g: 0.002
+  walk_g_sqrt_s: 0.00002
+camera:
+  width: 640
+  height: 480
+  hfov_deg: 60
+  period_ms: 20
+  delay_ms: 40
+  drop: 0.03
+  jitter_px: 0.18
+  exposure_ms: 2
+  radius_px: 5
+study:
+  goal_deg: 0.5
+  acquisition_s: 1
+  first_seed: 1001
+  trials: 500
+  duration_s: 4
+  paired: 100
