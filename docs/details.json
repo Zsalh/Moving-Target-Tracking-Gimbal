@@ -1,0 +1,17 @@
+{
+  "rise_10_90_ms": 96,
+  "cross_90_ms": 147,
+  "overshoot_pct": 0.8200576470455267,
+  "settled_half_degree_ms": 147,
+  "host_call_us_p50_p95_max": [
+    1.2,
+    1.5,
+    97.4
+  ],
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.5",
+  "numpy": "2.3.4",
+  "opencv": "5.0.0",
+  "compiler": "g++ (GCC) 13.2.0",
+  "estimated_mdps_sqrt_hz": 2.802459461121414
+}
