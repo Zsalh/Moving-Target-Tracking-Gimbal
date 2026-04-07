@@ -1,0 +1,117 @@
+[
+  {
+    "case": "step",
+    "mode": "aligned",
+    "seed": 7,
+    "ticks": 4000,
+    "max_abs_delta": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 4.0,
+    "rms_deg": 0.6468147557194291,
+    "p95_deg": 0.1494397424773283,
+    "peak_deg": 4.992510334010297,
+    "above_s": 0.144,
+    "outside_s": 0.0,
+    "stale_s": 0.04,
+    "saturated_s": 0.009
+  },
+  {
+    "case": "hold",
+    "mode": "aligned",
+    "seed": 7,
+    "ticks": 4000,
+    "max_abs_delta": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 4.0,
+    "rms_deg": 0.3959344538965357,
+    "p95_deg": 0.09534928700318036,
+    "peak_deg": 3.1590235015666317,
+    "above_s": 0.115,
+    "outside_s": 0.0,
+    "stale_s": 0.04,
+    "saturated_s": 0.001
+  },
+  {
+    "case": "track",
+    "mode": "aligned",
+    "seed": 7,
+    "ticks": 4000,
+    "max_abs_delta": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 4.0,
+    "rms_deg": 2.966013110642047,
+    "p95_deg": 2.1115704803353923,
+    "peak_deg": 19.072734307384053,
+    "above_s": 0.267,
+    "outside_s": 0.0,
+    "stale_s": 0.04,
+    "saturated_s": 0.01
+  },
+  {
+    "case": "outage",
+    "mode": "aligned",
+    "seed": 7,
+    "ticks": 4000,
+    "max_abs_delta": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 4.0,
+    "rms_deg": 2.972999970154395,
+    "p95_deg": 2.1115704803353923,
+    "peak_deg": 19.072734307384053,
+    "above_s": 0.542,
+    "outside_s": 0.0,
+    "stale_s": 0.549,
+    "saturated_s": 0.01
+  },
+  {
+    "case": "trial",
+    "mode": "search",
+    "seed": 1293,
+    "ticks": 4000,
+    "max_abs_delta": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 4.0,
+    "rms_deg": 39.36315127619222,
+    "p95_deg": 86.03628455944981,
+    "peak_deg": 94.76711000850855,
+    "above_s": 1.827,
+    "outside_s": 1.48,
+    "stale_s": 1.52,
+    "saturated_s": 0.025
+  }
+]
