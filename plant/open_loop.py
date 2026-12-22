@@ -1,4 +1,4 @@
-"""Open-loop runs of the plant (fixed motor torques, no controller) for the Step 1 checks."""
+"""Open-loop runs of the plant (fixed motor torques, no controller)."""
 
 from math import degrees
 

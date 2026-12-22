@@ -1,4 +1,4 @@
-# Closed-loop additions. Original config.yaml supplies mechanics and motion.
+# Closed-loop sensor and controller settings. Mechanics and motion are in config.yaml.
 imu:
   # One-sided typical noise densities from https://www.invensense.tdk.com/en-us/products/6-axis/icm-42688-p
   gyro_deg_s_sqrt_hz: 0.0028

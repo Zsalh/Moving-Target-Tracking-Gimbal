@@ -1,4 +1,4 @@
-"""Shared plot style (same colours and look as the lander project's figures)."""
+"""Shared plot style."""
 
 import os
 

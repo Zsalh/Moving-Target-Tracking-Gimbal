@@ -1,7 +1,7 @@
 # build output
 build/
 
-# run output; the figures are kept
+# run output
 out/*
 !out/figures/
 !out/gimbal.mp4

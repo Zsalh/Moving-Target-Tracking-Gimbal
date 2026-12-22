@@ -1,4 +1,4 @@
-"""Step 1 checks: the plant's open-loop responses match hand calculations.
+"""Compare the plant's open-loop responses with analytic solutions.
 Run from the project folder:  python tests/test_plant.py"""
 
 import copy

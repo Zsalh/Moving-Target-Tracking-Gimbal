@@ -1,6 +1,6 @@
 # Reproducing the pointing study
 
-The question is whether aligning a delayed sighting with the correct attitude makes the marker easier to track. A second experiment asks how often the camera finds the marker in the first place. The original plan describes intent. All performance figures here come from simulations.
+The question is whether aligning a delayed sighting with the correct attitude makes the marker easier to track. A second experiment asks how often the camera finds the marker in the first place. All performance figures here come from simulations.
 
 ## Run the experiments
 
@@ -8,15 +8,15 @@ From the project root, install [the Python dependencies](../requirements.txt) an
 
 | Command | Scope |
 |---|---|
-| `python run_all.py --test` | Build the host library, run five original checks and twelve additional tests |
+| `python run_all.py --test` | Build the host library and run the tests |
 | `python run_all.py` | Add the nominal runs, failure replays, delay sweep, sensor characterization, NPZ logs, scores and figures |
 | `python run_all.py --video` | Include the H.264 replay with FFmpeg on PATH |
 | `python run_all.py --study` | Include both randomized studies in one process |
 | `python run_all.py --all` | Run all host work, including video and both studies |
-| `python -m analysis.player` | Open the last saved 20 s example without recompiling |
-| `python analysis/plot_plant.py` | Separately regenerate the two original open-loop figures |
+| `python -m analysis.player` | Play the saved 20 s run. The display library builds on first use |
+| `python analysis/plot_plant.py` | Regenerate the two open-loop figures |
 
-The long runs use one worker. Repeats write under `out/`. Reference CSV and JSON files live here in `docs/`. The original [plant settings](../config.yaml) and [experiment settings](../experiment.yaml) are separate. Controller constants are compiled into [control.hpp](../firmware/control.hpp). Keep the 1 ms clock, torque limit and nominal inertia consistent when changing the design. See the [original plant tests](../tests/test_plant.py), [open-loop checks](../out/figures/step1_open_loop.png) and [motion profiles](../out/figures/step1_motion.png).
+The long runs use one worker. Repeats write under `out/`. Reference CSV and JSON files live here in `docs/`. [Plant settings](../config.yaml) and [experiment settings](../experiment.yaml) are separate. Controller constants are compiled into [control.hpp](../firmware/control.hpp). Keep the 1 ms clock, torque limit and nominal inertia consistent when changing the design. See the [plant tests](../tests/test_plant.py), [open-loop checks](../out/figures/step1_open_loop.png) and [motion profiles](../out/figures/step1_motion.png).
 
 ## What the controller knows
 
@@ -24,7 +24,7 @@ The long runs use one worker. Repeats write under `out/`. Reference CSV and JSON
 
 **Frames.** World coordinates are north, east and down. Camera x points forward, y right, z down. The camera-to-world rotation is the base rotation times a pan about local z and a tilt about the new y. Positive tilt looks up. The mount gyro senses the angular velocity of this composite rotation in camera coordinates. A regression test differentiates the rotation independently and compares the skew entries of Rᵀ dR/dt with all three gyro rates. Substituting base rates misses the joint motion.
 
-**Plant.** Each balanced axis integrates inertial rate from motor torque minus viscous friction, smoothed dry friction and sinusoidal cogging. Joint speed subtracts the moving support's projected rate. A torque command is held for two 0.5 ms RK4 steps. [The original plant](../plant/gimbal.py) omits axis coupling torques. The feedback runs tabulate the same analytic support rates at half-step spacing. Tests compare the table with the original functions and repeat a run with half the integration step. There is no roll actuator, mechanical stop, cable wrap, backlash, motor current loop or structural flexibility.
+**Plant.** Each balanced axis integrates inertial rate from motor torque minus viscous friction, smoothed dry friction and sinusoidal cogging. Joint speed subtracts the moving support's projected rate. A torque command is held for two 0.5 ms RK4 steps. [The plant](../plant/gimbal.py) omits axis coupling torques. The feedback runs tabulate the same analytic support rates at half-step spacing. Tests compare the table with the analytic functions and repeat a run with half the integration step. There is no roll actuator, mechanical stop, cable wrap, backlash, motor current loop or structural flexibility.
 
 **IMU.** The pivot is fixed in translation. In units of g the expected accelerometer output is world up expressed in camera axes. A lever arm or linear acceleration would corrupt this approximation. The one-sided noise densities of 2.8 mdps/√Hz and 70 µg/√Hz use [TDK's ICM-42688-P product data](https://www.invensense.tdk.com/en-us/products/6-axis/icm-42688-p). The idealized white noise standard deviation is density times √500 at 1 kHz. Per-axis Gaussian offsets of 0.08°/s and 2 mg and Brownian increments scaled by √dt are assumptions. No device was characterized in the lab.
 
@@ -34,7 +34,11 @@ A 600 s stationary simulation of gyro z gave **2.802 mdps/√Hz** from the media
 
 ![Three simulated grayscale images with measured centroid circled and the image center marked](../out/figures/centroid.png)
 
-Orange circles show measured centroids. Green crosses mark the image center. The evidence script reconstructs these exposures and checks the delivered offsets against the log. The player uses a colored marker and a procedurally drawn landscape, with the same camera pose and projection. The graph samples at 50 Hz and floors its display at 0.01°. The MP4 uses 25 fps. Scoring uses 1,000 samples per second.
+Orange circles show measured centroids. Green crosses mark the image center. The evidence script reconstructs these exposures and checks the delivered offsets against the log. The replay reconstructs each 640 × 480 exposure with the seed 7 camera model, using both the current and previous projected positions for motion blur. The cross shows the image center. The brackets follow the detected centroid. The inset enlarges the central field, with the inner ring at 0.5° and an amber point on the outer edge for values beyond the display range. Pixel offsets are positive right and down. An exposure can contain a visible marker even if its packet is dropped. Fix age comes from the last measurement used by the controller. The camera panel shows the current exposure, while the true LOS error comes from geometry.
+
+The [display model](../analysis/optics.cpp) draws the base, cradle and camera with their logged rotations. Housing dimensions, finishes and lighting are illustrative. This library has no connection to the firmware. The player uses the supplied 20 s recording, with state at 20 ms intervals. The results table uses the 1 kHz scores in `out/scores.csv` for fresh runs or [the reference scores](scores.csv) for the bundled recording. After building with `python run_all.py --test`, run `python -m unittest discover -s tests -p replay_tests.py -v` to compare the reference replay with four fresh simulations and exercise the controls.
+
+The graph samples at 50 Hz and floors its display at 0.01°. The MP4 uses 25 fps. Scoring uses 1,000 samples per second.
 
 **Estimation.** A normalized quaternion advances using trapezoidal body rates and a 0.65 s⁻¹ gravity correction. Gravity fixes two orientation degrees of freedom. Absolute yaw is unobservable because a rotation about vertical leaves gravity unchanged and the moving marker has no known world bearing onboard. The estimator uses a local heading convention. A deliberate 0.01 rad/s yaw bias accumulates 0.05 rad in five seconds in the regression test. A common heading offset cancels when the captured ray is expressed back in the current camera frame. Bias drift during the interval still matters.
 
@@ -44,7 +48,7 @@ A 128-entry ring buffer holds camera poses. The controller rejects future, dupli
 
 ## Matched comparisons
 
-Seed 7 starts at rest relative to the moving base, with zero joint angles. The 20 s reference uses the original shake-and-turn profile and weaving marker. Mode comparisons reuse the same length, motion and independently seeded IMU, jitter and drop draws. Each camera renders its own view. Changing duration changes the layout of random draws, so four- and five-second runs are separate realizations. The camera-only baseline has an ideal joint-speed servo, gain 12 s⁻¹ on delayed image error and no inertial stabilization. The gyro-only control requests zero inertial rates. Both fusion modes share gains. The arrival-pose mode associates a detection with current attitude and extrapolates only since arrival. The aligned mode uses capture attitude and the entire age.
+Seed 7 starts at rest relative to the moving base, with zero joint angles. The 20 s reference uses the shake-and-turn profile and weaving marker. Mode comparisons reuse the same length, motion and independently seeded IMU, jitter and drop draws. Each camera renders its own view. Changing duration changes the layout of random draws, so four- and five-second runs are separate realizations. The camera-only baseline has an ideal joint-speed servo, gain 12 s⁻¹ on delayed image error and no inertial stabilization. The gyro-only control requests zero inertial rates. Both fusion modes share gains. The arrival-pose mode associates a detection with current attitude and extrapolates only since arrival. The aligned mode uses capture attitude and the entire age.
 
 ![Acquisition, tracking, delay variation and blackout response](../out/figures/tracking.png)
 
@@ -90,7 +94,7 @@ Both failures started just beyond +30° and swept away from the marker. Seed 112
 
 The host shared library and bare-metal ARM image both include [the fixed-storage C++ controller](../firmware/control.hpp). The host wrapper is single-instance. Each simulation starts with tick zero. Clocks and camera timestamps are synchronized by construction. The host timer brackets the Python-to-C++ call including dispatch and excludes image processing and dynamics. The saved reference measured 1.2 µs median, 1.5 µs P95 and 97.4 µs maximum across the 20,000 aligned calls on this Windows host. These are observations on one run and will vary.
 
-The independent ARM check uses [QEMU's Olimex STM32 H405 model](https://www.qemu.org/docs/master/system/arm/stm32.html) with Cortex-M4F, QEMU 8.2.2 and Arm GNU 13.2.1 under Ubuntu 24.04. The test used an unpacked cross-toolchain, outside the source tree. To repeat, provide `arm-none-eabi-g++`, Arm binutils and `qemu-system-arm` on the Linux PATH. On Windows run from PowerShell with the Ubuntu-24.04 WSL distribution.
+The independent ARM check uses [QEMU's Olimex STM32 H405 model](https://www.qemu.org/docs/master/system/arm/stm32.html) with Cortex-M4F, QEMU 8.2.2 and Arm GNU 13.2.1 under Ubuntu 24.04. To repeat, provide `arm-none-eabi-g++`, Arm binutils and `qemu-system-arm` on the Linux PATH. On Windows run from PowerShell with the Ubuntu-24.04 WSL distribution.
 
 ```sh
 wsl -d Ubuntu-24.04 -- sh emulation/build.sh
@@ -102,4 +106,3 @@ On Linux run `sh emulation/build.sh` followed by the same Python command. Python
 All seven differences were zero for all **20,000 ticks** across step, hold, tracking, outage and sweep seed 1293, four seconds each. [ARM results](arm.json) include full-run LOS scores. The linked image reported 2,864 bytes of text, 2,136 bytes of BSS and zero initialized data, excluding runtime stack use.
 
 The test uses polling and lockstep transactions. Virtual time, clock configuration, baud generation, sensor drivers, interrupt scheduling, deadline jitter and worst-case execution time were outside the check. At 8N1 the serialized 84 bytes alone would require 840,000 bit/s for 1,000 request-response pairs per second before allowing for execution or additional framing. A real design would need a transport budget, driver validation and on-board timing measurements. No physical board or measured sensor data were used.
-

@@ -1,4 +1,4 @@
-"""Step 1 figures: open-loop checks of the gimbal model, and the base and target motions.
+"""Plot open-loop gimbal response and the base and target motions.
 Run from the project folder:  python analysis/plot_plant.py"""
 
 import copy

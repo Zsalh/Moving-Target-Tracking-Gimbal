@@ -1,4 +1,4 @@
-"""Loads config.yaml, the one file that holds every number the simulation uses."""
+"""Load config.yaml."""
 
 import os
 

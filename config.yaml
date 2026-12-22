@@ -1,4 +1,4 @@
-# Moving-Target Tracking Gimbal: every number the simulation uses, in one place.
+# Gimbal, base motion and target motion parameters.
 #
 # Units are SI (m, s, rad, N m, kg m^2) unless a key ends in _deg (degrees) or _hz (hertz).
 # Frames:

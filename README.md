@@ -1,16 +1,20 @@
-# Where was the camera 40 milliseconds ago?
+# Moving-Target Tracking Gimbal
 
-A camera on a shaking base has to keep a moving orange marker centered. By the time an image arrives, the camera has turned. **Which way was it pointing when the shutter opened?**
+A camera on a shaking base has to keep a moving marker centered. At 10°/s, a 40 ms delay lets the camera turn **0.4°** before a frame arrives. That alone nearly consumes the 0.5° pointing budget. This simulation tests whether a controller can separate camera motion from marker motion.
 
-[Watch the 20-second replay](out/gimbal.mp4) · [Open the interactive player on Windows](Replay.cmd) · [Reproduce the study](docs/study.md) · [See the feedback loop](out/figures/architecture.png)
+[Replay video](out/gimbal.mp4) · [Study details](docs/study.md) · [Feedback loop](out/figures/architecture.png)
 
-![Time-aligned tracking with joint motion, reconstructed camera view and all three visual controllers](out/figures/replay.png)
+![Gimbal attitude, simulated grayscale exposure, centroid offsets and pointing errors for four controllers](out/figures/replay.png)
 
-The Python simulation renders a bright marker, measures it with OpenCV and feeds the delayed centroid and a simulated mount IMU to a C++ controller. The controller keeps 128 attitude samples. It rotates each sighting using the **capture pose**, estimates marker motion, then predicts where to look now. The landscape above illustrates the geometry. [These grayscale images](out/figures/centroid.png) show what the detector sees.
+## How it works
 
-## Does it hold 0.5°?
+The Python simulation renders a bright marker, measures it with OpenCV and feeds the delayed centroid and a simulated mount IMU to a C++ controller. The controller keeps 128 attitude samples. It rotates each sighting using the **capture pose**, estimates marker motion, then predicts where to look now.
 
-On one 20 s weave with a turning, vibrating base, the aligned controller started 19° off center and spent **267 ms above 0.5°**. Including acquisition, RMS error was **1.328°**. The table scores every millisecond from 1 to 20 s using the same motion, noise draws and drop schedule.
+The same C++ loop ran on the host and an emulated STM32F405 for 20,000 paired ticks with [matching outputs](docs/arm.json).
+
+## Pointing accuracy
+
+All four controllers ran the same 20 s weave on a turning, vibrating base, with the same noise and dropped frames. The table scores 1 to 20 s.
 
 | Controller | RMS | 95th percentile | Outside image |
 |---|---:|---:|---:|
@@ -19,21 +23,19 @@ On one 20 s weave with a turning, vibrating base, the aligned controller started
 | Fusion using capture pose | **0.059°** | **0.100°** | **0 s** |
 | Gyro hold, no visual tracking | 24.641° | 40.313° | 5.905 s |
 
-The two fusion controllers give identical results at zero delay. At 40 ms the same gains drive the uncompensated loop into oscillation. [Compare delays, acquisition and a camera outage](out/figures/tracking.png).
+The capture-pose controller started 19° off center and spent **267 ms above 0.5°**. Including that startup, its RMS error was 1.328°. With no delay, the two fusion controllers give identical results. [Delay sweep, acquisition and camera outage](out/figures/tracking.png)
 
-## What if the marker starts outside the image?
+## Startup search
 
-Waiting for a detection left the camera looking in the wrong direction. A startup sweep raised the count below 0.5° RMS from **331 to 498 of 500** four-second trials when scored from 1 s onward. **Only 16 of 500** met the goal including startup, with either approach. [Two trials expose the cost of searching left first](out/figures/failures.png). A separate 100-seed check and the complete scores are in the [study](docs/study.md).
+If the marker starts outside the image, the camera sweeps to find it. The sweep raised the number of four-second trials below 0.5° RMS from **331 to 498 of 500**, scored from 1 s onward. Counting startup, 16 of 500 met the goal with or without the sweep. [The two failures](out/figures/failures.png)
 
-## Try it
+## Running it
 
-The supplied MP4 plays independently. For interactive replay use Python with the packages below. A fresh build also needs C++17 g++ on PATH. The tested host used Python 3.13 and MinGW GCC 13.2. FFmpeg is only needed to regenerate the video.
+Install Python and put C++17 g++ on PATH.
 
 ```sh
 python -m pip install -r requirements.txt
-python run_all.py --play
+python -m analysis.player
 ```
 
-With existing logs, run `python -m analysis.player` or double-click **Replay.cmd**. Switch at the same instant with **1** aligned, **2** camera, **3** arrival pose or **4** gyro hold. **Space** pauses, **A/D** step 20 ms, dragging on the plot seeks, **R** restarts and **Q** quits.
-
-This is a software experiment. The same C++ loop ran on the host and an emulated STM32F405 for 20,000 paired ticks. [The functional check](docs/arm.json) says nothing about meeting deadlines on physical hardware.
+On Windows you can also double-click **Replay.cmd**. Press **Space** to pause and **1** to **4** to switch controllers. `python run_all.py --play` repeats the simulation before playback.
